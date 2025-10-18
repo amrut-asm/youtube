@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: gitlab-production-redis-password
+  namespace: gitlab-system
+type: Opaque
+stringData:
+  password: b93243e01a2b5434c231eb046f9e2d9
+---
+apiVersion: dragonflydb.io/v1alpha1
+kind: Dragonfly
+metadata:
+  name: gitlab-production-redis
+  namespace: gitlab-system
+spec:
+  authentication:
+    passwordFromSecret:
+      key: password
+      name: gitlab-production-redis-password
+  replicas: 3
+  tlsSecretRef:
+    name: internal-wildcard-cert-secret

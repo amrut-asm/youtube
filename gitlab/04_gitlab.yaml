@@ -1,0 +1,107 @@
+apiVersion: apps.gitlab.com/v1beta1
+kind: GitLab
+metadata:
+  name: gitlab-production
+  namespace: gitlab-system
+spec:
+  chart:
+    version: 9.3.1
+    values:
+      certmanager:
+        install: false
+      global:
+        shell:
+          port: 32022
+        gitaly:
+          tls:
+            enabled: true
+            secretName: internal-wildcard-cert-secret
+        kas:
+          tls:
+            enabled: true
+            secretName: internal-wildcard-cert-secret
+            caSecretName: pki-production-ca
+        workhorse:
+          tls:
+            enabled: true
+        certificates:
+          customCAs:
+            - secret: internal-wildcard-cert-secret
+              keys:
+                - ca.crt
+        appConfig:
+          object_store:
+            enabled: true
+            connection:
+              secret: gitlab-production-s3-secret
+        pages:
+          enabled: true
+        minio:
+          enabled: false
+        edition: ce
+        redis:
+          host: gitlab-production-redis.gitlab-system.svc.cluster.local
+          scheme: rediss
+          auth:
+            key: password
+            secret: gitlab-production-redis-password
+        psql:
+          host: gitlab-production-postgres-rw.gitlab-system.svc.cluster.local
+          password:
+            secret: gitlab-production-postgres-app
+            key: password
+        hosts:
+          domain: "nanibot.net"
+          registry:
+            protocol: https
+        ingress:
+          enabled: true
+          tls:
+            enabled: true
+            secretName: public-wildcard-cert-secret
+          configureCertmanager: false
+          annotations:
+            nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+            nginx.ingress.kubernetes.io/proxy-ssl-secret: "gitlab-system/internal-wildcard-cert-secret"
+          class: nginx
+      nginx-ingress:
+        enabled: false
+      prometheus:
+        install: false
+      redis:
+        install: false
+      postgresql:
+        install: false
+      gitlab:
+        gitaly:
+          persistence:
+            enabled: true
+            size: 400Gi
+        gitlab-pages:
+          ingress:
+            annotations:
+              nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+            tls:
+              secretName: pages-public-wildcard-cert-secret
+        webservice:
+          http:
+            enabled: false
+          tls:
+            enabled: true
+            secretName: internal-wildcard-cert-secret
+          workhorse:
+            tls:
+              verify: true
+              secretName: internal-wildcard-cert-secret
+              caSecretName: pki-production-ca
+            monitoring:
+              exporter:
+                enabled: true
+                tls:
+                  enabled: true
+      registry:
+        tls:
+          enabled: true
+          secretName: internal-wildcard-cert-secret
+          verify: true
+          caSecretName: pki-production-ca

@@ -1,0 +1,43 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: pages-public-wildcard-cert
+  namespace: gitlab-system
+spec:
+  secretName: pages-public-wildcard-cert-secret
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 2048
+    rotationPolicy: Always
+  dnsNames:
+    - "*.pages.nanibot.net"
+  issuerRef:
+    name: nanibot-net-issuer
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: internal-wildcard-cert
+  namespace: gitlab-system
+spec:
+  secretName: internal-wildcard-cert-secret
+  duration: 2160h
+  renewBefore: 720h
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 2048
+    rotationPolicy: Always
+  dnsNames:
+    - "*.gitlab-system.svc"
+    - "*.gitlab-system.svc.cluster.local"
+    - "*.gitlab-production-gitaly.gitlab-system.svc"
+    - "*.gitlab-production-gitaly.gitlab-system.svc.cluster.local"
+  issuerRef:
+    name: pki-production-selfsigned-issuer
+    kind: ClusterIssuer

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: gitlab-production-s3-secret
+  namespace: gitlab-system
+type: Opaque
+stringData:
+  connection: |-
+    provider: AWS
+    region: us-east-1
+    aws_access_key_id: "gitlab-s3-user"
+    aws_secret_access_key: "b93243e01a2b5434c231eb046f9e2d9"
+    endpoint: "https://s3.nanibot.net"
+    path_style: false

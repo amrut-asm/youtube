@@ -1,0 +1,18 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: gitlab-production-postgres
+  namespace: gitlab-system
+spec:
+  instances: 3
+  enablePDB: false
+  bootstrap:
+    initdb:
+      database: gitlabhq_production
+      owner: gitlab
+  postgresql:
+    pg_hba:
+      - hostssl   all all all scram-sha-256
+      - hostnossl all all all reject
+  storage:
+    size: 20Gi
